@@ -11,6 +11,7 @@
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="/static/styles/style.css?v=1" />
+    <link rel="stylesheet" href="/static/styles/properties-panel.css?v=1" />
 </head>
 
 <body>
@@ -20,12 +21,16 @@
         <div>Mocking: Subprocess with AI and MCP Tasks</div>
     </div>
 
-    <div id="canvas"></div>
+    <div id="container" style="position: relative; height: calc(100% - 40px);">
+        <div id="canvas"></div>
+        <div id="properties-panel"></div>
+    </div>
 
     <!-- bpmn-js viewer/modeler -->
     <script src="https://unpkg.com/bpmn-js@11.5.0/dist/bpmn-modeler.development.js"></script>
 
     <!-- Application Logic -->
+    <script src="/static/js/properties-panel.js"></script>
     <script src="/static/js/app.js?v=1"></script>
 
 </body>

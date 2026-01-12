@@ -128,6 +128,9 @@ async function init() {
         ]
     });
 
+    // Initialize Properties Panel
+    new PropertiesPanel(modeler, 'properties-panel');
+
     try {
         const response = await fetch('/static/data/diagram.bpmn');
         if (!response.ok) {
