@@ -28,7 +28,7 @@ body,
     margin-right: 20px;
 }
 
-/* Custom AI Task Icon (Diamond) */
+/* Custom AI Task Icon (Agent Romb) */
 .bpmn-icon-ai-task {
     display: inline-block;
     width: 18px;
@@ -36,8 +36,9 @@ body,
     line-height: 18px;
     vertical-align: middle;
     background-color: currentColor;
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24'%3E%3Cpath d='M12 2L2 12l10 10 10-10L12 2zM12 5l7 7-7 7-7-7 7-7z'/%3E%3C/svg%3E");
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24'%3E%3Cpath d='M12 2L2 12l10 10 10-10L12 2zM12 5l7 7-7 7-7-7 7-7z'/%3E%3C/svg%3E");
+    /* 4-pointed star from user */
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z'/%3E%3C/svg%3E");
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
     -webkit-mask-position: center;
@@ -46,20 +47,16 @@ body,
     mask-size: contain;
 }
 
-/* MCP Task Icon (Square/Chip) */
+/* MCP Task Icon (Image) */
 .bpmn-icon-mcp-task {
     display: inline-block;
     width: 18px;
     height: 18px;
     line-height: 18px;
     vertical-align: middle;
-    background-color: currentColor;
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24'%3E%3Cpath d='M4 4h16v16H4V4zm2 2v12h12V6H6zm3 3h6v6H9V9z'/%3E%3C/svg%3E");
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24'%3E%3Cpath d='M4 4h16v16H4V4zm2 2v12h12V6H6zm3 3h6v6H9V9z'/%3E%3C/svg%3E");
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-position: center;
-    mask-position: center;
-    -webkit-mask-size: contain;
-    mask-size: contain;
+    /* Use the actual image */
+    background-image: url('/static/images/mcp-icon.png');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
 }

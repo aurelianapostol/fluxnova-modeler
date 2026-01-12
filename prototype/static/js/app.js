@@ -17,46 +17,51 @@ class CustomRenderer {
             const bo = element.businessObject;
 
             if (element.type === 'bpmn:ServiceTask') {
-                if (bo.topic === 'ai-task') {
-                    return this.renderAiTask(event.parentCtx, element);
+                // Check topic. If moddle missing, might be in $attrs
+                const topic = bo.topic || (bo.$attrs && bo.$attrs['camunda:topic']);
+
+                if (topic === 'ai-task') {
+                    return this.renderAiTask(event.gfx, element);
                 }
-                if (bo.topic === 'mcp-task') {
-                    return this.renderMcpTask(event.parentCtx, element);
+                if (topic === 'mcp-task') {
+                    return this.renderMcpTask(event.gfx, element);
                 }
             }
         });
     }
 
     renderAiTask(parentNode, element) {
-        // Draw generic task box from default renderer logic
-        // We call the default task handler to get the rect
+        // 1. Draw generic task box (INCLUDES LABEL)
         const shape = this.bpmnRenderer.handlers['bpmn:Task'](parentNode, element);
 
-        // Draw Diamond Icon (approx path)
+        // 2. Draw "Agent Icon" (4-pointed star / rhombus)
         const path = createSvg('path', {
-            d: 'M12 2L2 12l10 10 10-10L12 2zM12 5l7 7-7 7-7-7 7-7z',
+            d: 'M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z',
             transform: 'translate(6, 6) scale(0.9)',
-            fill: 'black',
-            stroke: 'none'
+            fill: '#000',
+            fillOpacity: '0.1',
+            stroke: 'black',
+            strokeWidth: 2
         });
 
         parentNode.appendChild(path);
-
         return shape;
     }
 
     renderMcpTask(parentNode, element) {
+        // 1. Draw generic task box (INCLUDES LABEL)
         const shape = this.bpmnRenderer.handlers['bpmn:Task'](parentNode, element);
 
-        // Draw MCP Icon (Square Chip)
-        const path = createSvg('path', {
-            d: 'M4 4h16v16H4V4zm2 2v12h12V6H6zm3 3h6v6H9V9z',
-            transform: 'translate(6, 6) scale(0.9)',
-            fill: 'black',
-            stroke: 'none'
+        // 2. Draw MCP Icon using the PNG image
+        const image = createSvg('image', {
+            href: '/static/images/mcp-icon.png',
+            x: 5,
+            y: 5,
+            width: 22,
+            height: 22
         });
 
-        parentNode.appendChild(path);
+        parentNode.appendChild(image);
         return shape;
     }
 }
