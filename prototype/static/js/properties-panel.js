@@ -128,8 +128,8 @@ class PropertiesPanel {
                 <label class="pp-label">URL</label>
                 <input class="pp-input" data-bind-attr="url" value="${getVal('url')}" />
                 
-                <label class="pp-label">OpenAPI Spec</label>
-                <textarea class="pp-textarea" data-bind-attr="openapiSpec">${getVal('openapiSpec')}</textarea>
+                <label class="pp-label">OpenAPI URL</label>
+                <input class="pp-input" data-bind-attr="openapiSpec" value="${getVal('openapiSpec')}" />
                 
                 <label class="pp-label">Input</label>
                 <input class="pp-input" data-bind-attr="input" value="${getVal('input')}" />

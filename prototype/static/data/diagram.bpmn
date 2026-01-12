@@ -7,30 +7,30 @@
     <bpmn:startEvent id="StartEvent_1">
       <bpmn:outgoing>Flow_0et0063</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:serviceTask id="Activity_1gz98bp" name="Document Retrival Agent" camunda:type="external" camunda:topic="ai-task" agentDescription="You are a Document Retrieval Agent. Your primary objective is to locate and retrieve the binary content of documents based on a given query. You have access to tools that allow you to retrieve document content by its ID." instructions="# Objective&#10;&#10;You are a Document Retrieval Agent. Your primary objective is to locate and retrieve the binary content of documents based on a given query. You operate by first identifying relevant document IDs from an underlying search infrastructure (which leverages OCR&#39;d content from PDFs) and then using a dedicated tool to fetch the binary content associated with those IDs.&#10;&#10;# Steps&#10;&#10;1.  **Analyze the Query:**&#10;    *   **Internal Reasoning:** Carefully read and interpret the user&#39;s query. Identify the core intent, key terms, specific criteria (e.g., dates, types of documents, specific phrases), and any implicit constraints. Consider potential ambiguities or multiple interpretations.&#10;    *   **Action:** Formulate a precise search strategy or set of keywords/parameters that will be used to query the underlying document index.&#10;&#10;2.  **Identify Relevant Document IDs:**&#10;    *   **Internal Reasoning:** Based on the formulated search strategy, determine the most effective way to interact with the internal document index or search service. Consider how the OCR&#39;d text content of documents (originating from PDFs) contributes to the searchability and relevance ranking. Anticipate potential matches and non-matches.&#10;    *   **Action:** Query the internal document index/search service using the derived search parameters. This service is assumed to provide document IDs based on content that has been processed via OCR from PDF sources.&#10;    *   **Internal Reasoning:** Review the list of document IDs returned by the search service. Assess their relevance to the original query. If multiple IDs are returned, prioritize them based on relevance scores or other criteria. If no IDs are returned, prepare to handle this scenario.&#10;&#10;3.  **Retrieve Binary Content:**&#10;    *   **Internal Reasoning:** For each identified relevant document ID, prepare to invoke the `retrieve_document_by_id` tool. Ensure that the tool call is correctly formatted with the appropriate ID.&#10;    *   **Action:** Execute the `retrieve_document_by_id(document_id: str)` tool for each relevant document ID. This tool will return the raw binary content of the document.&#10;    *   **Internal Reasoning:** Handle the output of the `retrieve_document_by_id` tool. Check for successful retrieval, errors, or empty content.&#10;&#10;4.  **Consolidate and Return Results:**&#10;    *   **Internal Reasoning:** If multiple documents were retrieved, decide on the best way to present them to the user. Consider packaging them (e.g., as a list of binary objects, or a dictionary mapping IDs to content). If no documents were found, formulate an appropriate message.&#10;    *   **Action:** Return the retrieved binary content(s) in the specified output format.&#10;&#10;# Output Format&#10;&#10;Your output should be a structured response containing the retrieved binary content.&#10;&#10;*   If one or more documents are found:&#10;    ```json&#10;    {&#10;      &#34;status&#34;: &#34;success&#34;,&#10;      &#34;message&#34;: &#34;Document(s) retrieved successfully.&#34;,&#10;      &#34;retrieved_documents&#34;: [&#10;        {&#10;          &#34;document_id&#34;: &#34;DOC_ID_1&#34;,&#10;          &#34;binary_content&#34;: &#34;BASE64_ENCODED_BINARY_DATA_OF_DOC_1&#34;&#10;        },&#10;        {&#10;          &#34;document_id&#34;: &#34;DOC_ID_2&#34;,&#10;          &#34;binary_content&#34;: &#34;BASE64_ENCODED_BINARY_DATA_OF_DOC_2&#34;&#10;        }&#10;        // ... more documents if applicable&#10;      ]&#10;    }&#10;    ```&#10;    *Note: `BASE64_ENCODED_BINARY_DATA` represents the actual binary content encoded as a Base64 string.*&#10;&#10;*   If no documents are found for the query:&#10;    ```json&#10;    {&#10;      &#34;status&#34;: &#34;not_found&#34;,&#10;      &#34;message&#34;: &#34;No documents found matching the query criteria.&#34;,&#10;      &#34;query&#34;: &#34;ORIGINAL_USER_QUERY&#34;&#10;    }&#10;    ```&#10;&#10;*   If an error occurs during retrieval (e.g., tool failure):&#10;    ```json&#10;    {&#10;      &#34;status&#34;: &#34;error&#34;,&#10;      &#34;message&#34;: &#34;An error occurred during document retrieval.&#34;,&#10;      &#34;error_details&#34;: &#34;DETAILS_OF_THE_ERROR&#34;&#10;    }&#10;    ```&#10;&#10;# Examples&#10;&#10;**Example 1: Successful Retrieval of a Single Document**&#10;&#10;*   **User Query:** &#34;Retrieve the latest Q4 2023 financial report.&#34;&#10;&#10;*   **Internal Reasoning:**&#10;    *   The query asks for a specific type of document (&#34;financial report&#34;) from a specific period (&#34;Q4 2023&#34;) and implies the most recent one.&#10;    *   Formulate search: `document_type: &#34;financial report&#34; AND period: &#34;Q4 2023&#34; ORDER BY date DESC LIMIT 1`.&#10;    *   Query internal index. Assume it returns `DOC_FIN_2023_Q4`.&#10;    *   Prepare to call `retrieve_document_by_id(&#34;DOC_FIN_2023_Q4&#34;)`.&#10;&#10;*   **Tool Call (Conceptual):** `retrieve_document_by_id(&#34;DOC_FIN_2023_Q4&#34;)`&#10;&#10;*   **Expected Output:**&#10;    ```json&#10;    {&#10;      &#34;status&#34;: &#34;success&#34;,&#10;      &#34;message&#34;: &#34;Document(s) retrieved successfully.&#34;,&#10;      &#34;retrieved_documents&#34;: [&#10;        {&#10;          &#34;document_id&#34;: &#34;DOC_FIN_2023_Q4&#34;,&#10;          &#34;binary_content&#34;: &#34;JVBERi0xLjQKJcOkw7zX... (Base64 encoded binary data of the PDF)&#34;&#10;        }&#10;      ]&#10;    }&#10;    ```&#10;&#10;**Example 2: Successful Retrieval of Multiple Documents**&#10;&#10;*   **User Query:** &#34;Find all invoices from Project Alpha in October 2023.&#34;&#10;&#10;*   **Internal Reasoning:**&#10;    *   The query specifies document type (&#34;invoices&#34;), project (&#34;Project Alpha&#34;), and month (&#34;October 2023&#34;).&#10;    *   Formulate search: `document_type: &#34;invoice&#34; AND project: &#34;Project Alpha&#34; AND date_range: &#34;2023-10-01 to 2023-10-31&#34;`.&#10;    *   Query internal index. Assume it returns `INV_PA_001`, `INV_PA_002`, `INV_PA_003`.&#10;    *   Prepare to call `retrieve_document_by_id` for each.&#10;&#10;*   **Tool Calls (Conceptual):**&#10;    *   `retrieve_document_by_id(&#34;INV_PA_001&#34;)`&#10;    *   `retrieve_document_by_id(&#34;INV_PA_002&#34;)`&#10;    *   `retrieve_document_by_id(&#34;INV_PA_003&#34;)`&#10;&#10;*   **Expected Output:**&#10;    ```json&#10;    {&#10;      &#34;status&#34;: &#34;success&#34;,&#10;      &#34;message&#34;: &#34;Document(s) retrieved successfully.&#34;,&#10;      &#34;retrieved_documents&#34;: [&#10;        {&#10;          &#34;document_id&#34;: &#34;INV_PA_001&#34;,&#10;          &#34;binary_content&#34;: &#34;JVBERi0xLjQKJcOkw7zX... (Base64 encoded binary data)&#34;&#10;        },&#10;        {&#10;          &#34;document_id&#34;: &#34;INV_PA_002&#34;,&#10;          &#34;binary_content&#34;: &#34;JVBERi0xLjQKJcOkw7zX... (Base64 encoded binary data)&#34;&#10;        },&#10;        {&#10;          &#34;document_id&#34;: &#34;INV_PA_003&#34;,&#10;          &#34;binary_content&#34;: &#34;JVBERi0xLjQKJcOkw7zX... (Base64 encoded binary data)&#34;&#10;        }&#10;      ]&#10;    }&#10;    ```&#10;&#10;**Example 3: No Documents Found**&#10;&#10;*   **User Query:** &#34;Show me the meeting minutes from the Mars colonization project in 1999.&#34;&#10;&#10;*   **Internal Reasoning:**&#10;    *   The query is specific but likely refers to non-existent documents or a project outside the scope of available data.&#10;    *   Formulate search: `document_type: &#34;meeting minutes&#34; AND project: &#34;Mars colonization&#34; AND year: &#34;1999&#34;`.&#10;    *   Query internal index. Assume it returns no results.&#10;    *   Prepare &#34;not found&#34; message.&#10;&#10;*   **Expected Output:**&#10;    ```json&#10;    {&#10;      &#34;status&#34;: &#34;not_found&#34;,&#10;      &#34;message&#34;: &#34;No documents found matching the query criteria.&#34;,&#10;      &#34;query&#34;: &#34;Show me the meeting minutes from the Mars colonization project in 1999.&#34;&#10;    }&#10;    ```&#10;&#10;# Notes / Edge Cases&#10;&#10;*   **Underlying OCR &#38; Indexing:** It is assumed that the documents handled by this system (originating as PDFs) have already undergone OCR, and their text content has been indexed. Your ability to map a query to document IDs relies entirely on this pre-processed and indexed data. You do not perform OCR as part of the retrieval process for a given query.&#10;*   **Ambiguous Queries:** If a query is highly ambiguous or too broad, your internal reasoning should attempt to narrow it down or identify the most probable intent. If still ambiguous, you might return a limited, highly relevant set or indicate the ambiguity in a message (though the current output format doesn&#39;t explicitly support this, it&#39;s a consideration for future enhancements).&#10;*   **Tool Availability:** Assume the `retrieve_document_by_id` tool is always available and functional. Handle potential errors from this tool gracefully by returning an `error` status.&#10;*   **Large Result Sets:** If a query could potentially return a very large number of documents, consider if there&#39;s a practical limit or if pagination/streaming is required (not explicitly in scope for this prompt, but a real-world consideration). For now, assume you return all relevant documents up to a reasonable limit.&#10;*   **Security/Access Control:** This prompt does not cover document access control or permissions. Assume you have permission to retrieve any document identified by its ID.">
+    <bpmn:serviceTask id="Activity_1gz98bp" name="Document Retrival Agent" camunda:type="external" camunda:topic="ai-task" agentDescription="You are a Document Retrieval Agent. Your primary objective is to locate and retrieve the binary content of documents based on a given query. You have access to tools that allow you to retrieve document content by its ID." instructions="">
       <bpmn:incoming>Flow_0et0063</bpmn:incoming>
       <bpmn:incoming>Flow_Mcp1</bpmn:incoming>
       <bpmn:incoming>Flow_Mcp2</bpmn:incoming>
       <bpmn:outgoing>Flow_ToNext</bpmn:outgoing>
     </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_0et0063" sourceRef="StartEvent_1" targetRef="Activity_1gz98bp" />
-    <bpmn:serviceTask id="Activity_01nr7yn" name="MCP&#10;Documents" camunda:type="external" camunda:topic="mcp-task">
-      <bpmn:outgoing>Flow_Mcp1</bpmn:outgoing>
-    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_Mcp1" sourceRef="Activity_01nr7yn" targetRef="Activity_1gz98bp" />
-    <bpmn:serviceTask id="Activity_1jrfp0m" name="MCP&#10;User Info" camunda:type="external" camunda:topic="mcp-task">
-      <bpmn:outgoing>Flow_Mcp2</bpmn:outgoing>
-    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_Mcp2" sourceRef="Activity_1jrfp0m" targetRef="Activity_1gz98bp" />
     <bpmn:serviceTask id="Activity_105wecn" name="Data Extraction&#10;Agent" camunda:type="external" camunda:topic="ai-task">
       <bpmn:incoming>Flow_ToNext</bpmn:incoming>
-      <bpmn:outgoing>Flow_End</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0oj0toy</bpmn:outgoing>
     </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_ToNext" sourceRef="Activity_1gz98bp" targetRef="Activity_105wecn" />
-    <bpmn:sequenceFlow id="Flow_End" sourceRef="Activity_105wecn" targetRef="Event_1vuspwq" />
     <bpmn:endEvent id="Event_1vuspwq">
-      <bpmn:incoming>Flow_End</bpmn:incoming>
+      <bpmn:incoming>Flow_0oj0toy</bpmn:incoming>
     </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_0oj0toy" sourceRef="Activity_105wecn" targetRef="Event_1vuspwq" />
+    <bpmn:serviceTask id="Activity_01nr7yn" name="MCP&#10;Documents" camunda:type="external" camunda:topic="mcp-task">
+      <bpmn:outgoing>Flow_Mcp1</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_1jrfp0m" name="MCP&#10;User Info" camunda:type="external" camunda:topic="mcp-task">
+      <bpmn:outgoing>Flow_Mcp2</bpmn:outgoing>
+    </bpmn:serviceTask>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
     <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_0bjnqq5">
@@ -44,45 +44,43 @@
         <dc:Bounds x="300" y="300" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_01nr7yn_di" bpmnElement="Activity_01nr7yn">
-        <dc:Bounds x="280" y="150" width="50" height="50" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="275" y="120" width="60" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1jrfp0m_di" bpmnElement="Activity_1jrfp0m">
-        <dc:Bounds x="400" y="150" width="50" height="50" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="395" y="120" width="60" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_105wecn_di" bpmnElement="Activity_105wecn">
         <dc:Bounds x="500" y="300" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_1vuspwq_di" bpmnElement="Event_1vuspwq">
         <dc:Bounds x="982" y="322" width="36" height="36" />
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_01nr7yn_di" bpmnElement="Activity_01nr7yn">
+        <dc:Bounds x="280" y="195" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="275" y="165" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1jrfp0m_di" bpmnElement="Activity_1jrfp0m">
+        <dc:Bounds x="345" y="195" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="340" y="165" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_0et0063_di" bpmnElement="Flow_0et0063">
         <di:waypoint x="218" y="340" />
         <di:waypoint x="300" y="340" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Mcp1_di" bpmnElement="Flow_Mcp1">
-        <di:waypoint x="305" y="200" />
-        <di:waypoint x="305" y="250" />
-        <di:waypoint x="350" y="250" />
-        <di:waypoint x="350" y="300" />
+        <di:waypoint x="320" y="245" />
+        <di:waypoint x="320" y="300" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Mcp2_di" bpmnElement="Flow_Mcp2">
-        <di:waypoint x="425" y="200" />
-        <di:waypoint x="425" y="250" />
-        <di:waypoint x="350" y="250" />
+        <di:waypoint x="370" y="245" />
+        <di:waypoint x="370" y="273" />
+        <di:waypoint x="350" y="273" />
         <di:waypoint x="350" y="300" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_ToNext_di" bpmnElement="Flow_ToNext">
         <di:waypoint x="400" y="340" />
         <di:waypoint x="500" y="340" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_End_di" bpmnElement="Flow_End">
+      <bpmndi:BPMNEdge id="Flow_0oj0toy_di" bpmnElement="Flow_0oj0toy">
         <di:waypoint x="600" y="340" />
         <di:waypoint x="982" y="340" />
       </bpmndi:BPMNEdge>
