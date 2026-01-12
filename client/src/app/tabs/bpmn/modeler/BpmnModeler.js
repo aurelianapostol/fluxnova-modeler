@@ -18,6 +18,7 @@ import handToolOnSpaceModule from './features/hand-tool-on-space';
 import propertiesPanelKeyboardBindingsModule from './features/properties-panel-keyboard-bindings';
 import propPanelExtensionModule from './features/properties-panel-extension';
 import bpmnFormExtensionProviderModule from './features/properties-panel-form-group';
+import aiTaskModule from './features/ai-task';
 import lintingAnnotationsModule from '@camunda/linting/modeler';
 
 import { BpmnJSTracking as bpmnJSTracking } from 'bpmn-js-tracking';
@@ -49,10 +50,10 @@ export default class PlatformBpmnModeler extends BpmnModeler {
       additionalModules = [
         ...additionalModules,
         {
-          __depends__: [ BpmnImprovedCanvasModule ],
-          resourceLinkingContextPadProvider: [ 'value', null ],
-          resourceLinkingRules: [ 'value', null ],
-          showComments: [ 'value', null ]
+          __depends__: [BpmnImprovedCanvasModule],
+          resourceLinkingContextPadProvider: ['value', null],
+          resourceLinkingRules: ['value', null],
+          showComments: ['value', null]
         }
       ];
     }
@@ -79,6 +80,7 @@ const extensionModules = [
   propertiesPanelKeyboardBindingsModule,
   bpmnFormExtensionProviderModule,
   propPanelExtensionModule,
+  aiTaskModule,
   lintingAnnotationsModule,
   bpmnJSTracking,
   contextPadTracking,
