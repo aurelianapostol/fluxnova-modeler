@@ -138,6 +138,39 @@ async def api_run_sse(request: Request):
 
     return StreamingResponse(proxy_generator(), media_type="text/plain")
 
+@app.post("/api/save")
+async def save_diagram(request: Request):
+    # Determine path to the diagram file
+    # We assume 'static/data/diagram.bpmn' relative to where main.py runs
+    file_path = os.path.join("static", "data", "diagram.bpmn")
+    
+    # Read body (expecting plain XML or wrapped JSON)
+    # Let's support text/plain XML for simplicity
+    content_type = request.headers.get('content-type', '')
+    
+    try:
+        if 'application/json' in content_type:
+            data = await request.json()
+            xml_content = data.get('xml', '')
+        else:
+            # Assume raw body is XML
+            body = await request.body()
+            xml_content = body.decode('utf-8')
+            
+        if not xml_content:
+            return {"status": "error", "message": "No XML content provided"}, 400
+
+        # BACKUP original (optional but good practice? skipping for prototype speed)
+        
+        with open(file_path, "w", encoding="utf-8") as f:
+            f.write(xml_content)
+            
+        print("Diagram saved successfully.")
+        return {"status": "success"}
+    except Exception as e:
+        print(f"Error saving diagram: {e}")
+        return {"status": "error", "message": str(e)}, 500
+
 
 if __name__ == "__main__":
     import uvicorn

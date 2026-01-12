@@ -28,6 +28,37 @@ class CustomRenderer {
                 }
             }
         });
+
+        // Intercept Connections to make them dashed if connecting to MCP
+        eventBus.on('render.connection', 1500, (event) => {
+            const element = event.element;
+
+            if (element.type === 'bpmn:SequenceFlow') {
+                if (isMcp(element.source) || isMcp(element.target)) {
+                    return this.renderDashedConnection(event.gfx, element);
+                }
+            }
+        });
+    }
+
+    renderDashedConnection(parentNode, element) {
+        // Use standard renderer to get the path string (d attribute) logic? 
+        // Or simple line polyline.
+        // bpmn-js renders curves. Let's try to reuse the built-in path generator or just standard polyline for prototype.
+        // For simplicity in a prototype without access to internal PathMap/Layout, we iterate waypoints.
+
+        const line = createSvg('path', {
+            d: getLinePath(element.waypoints),
+            fill: 'none',
+            stroke: '#999',
+            strokeWidth: 2,
+            strokeDasharray: '5, 5',
+            markerEnd: 'url(#sequenceflow-end-white-black)' // This might need a valid marker ID or custom one
+        });
+
+        // We'll skip the marker for now to avoid ID issues, or just use simple line
+        parentNode.appendChild(line);
+        return line;
     }
 
     renderAiTask(parentNode, element) {
@@ -49,21 +80,54 @@ class CustomRenderer {
     }
 
     renderMcpTask(parentNode, element) {
-        // 1. Draw generic task box (INCLUDES LABEL)
-        const shape = this.bpmnRenderer.handlers['bpmn:Task'](parentNode, element);
+        // Redesign: MCPs are "Tools" --> Circular Node
+        const size = 50; // Smaller than standard task
+        element.width = size;
+        element.height = size;
 
-        // 2. Draw MCP Icon using the PNG image
+        // 1. Draw Circle
+        const circle = createSvg('circle', {
+            cx: size / 2,
+            cy: size / 2,
+            r: size / 2,
+            stroke: '#52b415', // Fluxnova Green / or Dark Grey per screenshot
+            strokeWidth: 2,
+            fill: 'white' // User requested not black
+        });
+
+        parentNode.appendChild(circle);
+
+        // 2. Draw MCP Icon using the PNG image (Centered)
+        const iconSize = 28;
         const image = createSvg('image', {
             href: '/static/images/mcp-icon.png',
-            x: 5,
-            y: 5,
-            width: 22,
-            height: 22
+            x: (size - iconSize) / 2,
+            y: (size - iconSize) / 2,
+            width: iconSize,
+            height: iconSize
         });
 
         parentNode.appendChild(image);
-        return shape;
+
+        // Return shape for hit detection
+        return circle;
     }
+}
+
+// Helper to check if element is MCP
+function isMcp(element) {
+    if (!element || !element.businessObject) return false;
+    const bo = element.businessObject;
+    const topic = bo.topic || (bo.$attrs && bo.$attrs['camunda:topic']);
+    return topic === 'mcp-task';
+}
+
+function getLinePath(waypoints) {
+    let d = '';
+    waypoints.forEach((p, index) => {
+        d += (index === 0 ? 'M' : 'L') + p.x + ',' + p.y + ' ';
+    });
+    return d;
 }
 
 CustomRenderer.$inject = ['eventBus', 'bpmnRenderer'];
@@ -130,6 +194,31 @@ async function init() {
 
     // Initialize Properties Panel
     new PropertiesPanel(modeler, 'properties-panel');
+
+    // Save Button Logic
+    const saveBtn = document.getElementById('save-btn');
+    if (saveBtn) {
+        saveBtn.addEventListener('click', async () => {
+            try {
+                const { xml } = await modeler.saveXML({ format: true });
+
+                const response = await fetch('/api/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain' }, // Sending raw XML
+                    body: xml
+                });
+
+                if (response.ok) {
+                    alert('Diagram Saved Successfully!');
+                } else {
+                    alert('Failed to save diagram.');
+                }
+            } catch (err) {
+                console.error('Save Error', err);
+                alert('Error generating XML: ' + err.message);
+            }
+        });
+    }
 
     try {
         const response = await fetch('/static/data/diagram.bpmn');
