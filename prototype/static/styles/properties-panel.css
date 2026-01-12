@@ -84,3 +84,45 @@
     /* Camunda Green-ish */
     outline: none;
 }
+
+/* AI Button Styling */
+.pp-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.pp-label-row .pp-label {
+    margin-bottom: 0;
+    /* Remove bottom margin to align with button */
+}
+
+.pp-ai-button {
+    background: transparent;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+    padding: 2px 6px;
+    display: flex;
+    align-items: center;
+    color: #333;
+    transition: all 0.2s;
+}
+
+.pp-ai-button svg {
+    margin-right: 4px;
+    color: #52b415;
+    /* Green star */
+}
+
+.pp-ai-button:hover {
+    background: #f0f0f0;
+    border-color: #ccc;
+}
+
+.pp-ai-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}

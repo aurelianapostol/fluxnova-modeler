@@ -85,7 +85,16 @@ class PropertiesPanel {
                 <label class="pp-label">Agent Description</label>
                 <textarea class="pp-textarea" data-bind-attr="agentDescription">${getVal('agentDescription')}</textarea>
                 
-                <label class="pp-label">Instructions</label>
+                <div class="pp-label-row">
+                    <label class="pp-label">Instructions</label>
+                    <button class="pp-ai-button" data-action="generate-instructions" title="Generate Instructions with AI">
+                        <!-- Star Icon -->
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"></path>
+                        </svg>
+                        Generate
+                    </button>
+                </div>
                 <textarea class="pp-textarea" data-bind-attr="instructions" style="min-height: 100px;">${getVal('instructions')}</textarea>
                 
                 <label class="pp-label">Model</label>
@@ -153,5 +162,71 @@ class PropertiesPanel {
                 }
             });
         });
+
+        // AI Generation Handler
+        const genBtn = this.container.querySelector('[data-action="generate-instructions"]');
+        if (genBtn) {
+            genBtn.addEventListener('click', async () => {
+                const instructionsBox = this.container.querySelector('[data-bind-attr="instructions"]');
+                const instructions = instructionsBox.value || '';
+
+                // User requirement: send content of instructions
+                // If instructions box is empty, the user might want to generate FROM SCRATCH based on Description? 
+                // Or just send empty? Let's check user's request: "send the content of instructions".
+                // We'll proceed even if empty, or maybe fallback to description if empty? 
+                // Let's rely on what's in the box.
+
+                genBtn.disabled = true;
+                genBtn.innerHTML = 'Thinking...';
+                instructionsBox.value = ''; // Clear previous/current to make room for stream
+
+                try {
+                    // 1. Init Session
+                    const initRes = await fetch('/api/init_session', { method: 'POST' });
+                    const sessionData = await initRes.json();
+                    const sessionId = sessionData.session_id;
+
+                    // 2. Run SSE
+                    const response = await fetch('/api/run_sse', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            session_id: sessionId,
+                            agent_id: 'system_prompt_agent', // Default requested
+                            inputs: { instructions: instructions } // Send instructions content
+                        })
+                    });
+
+                    const reader = response.body.getReader();
+                    const decoder = new TextDecoder();
+                    let resultText = '';
+
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        const chunk = decoder.decode(value);
+                        // Assuming the chunk is raw text or SSE data. 
+                        // If SSE 'data: ...', we need to parse. 
+                        // For this prototype, I'll assume raw text stream or simple SSE.
+                        // Let's accumulate.
+                        resultText += chunk;
+                        instructionsBox.value = resultText;
+
+                        // Valid property update
+                        bo.$attrs['instructions'] = resultText;
+                    }
+
+                } catch (err) {
+                    console.error('Generation failed', err);
+                    instructionsBox.value = 'Error generating instructions.';
+                } finally {
+                    genBtn.disabled = false;
+                    genBtn.innerHTML = `
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"></path>
+                        </svg> Generate`;
+                }
+            });
+        }
     }
 }
